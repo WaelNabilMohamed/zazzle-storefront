@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="About | Zazzle Finds" description="Learn about Zazzle Finds and our approach to thoughtful personalized gifts.">
+  <section class="about">
+    <p class="eyebrow">OUR POINT OF VIEW</p>
+    <h1>Little details.<br /><em>Lasting memories.</em></h1>
+    <p>Zazzle Finds brings together personalized designs and thoughtful gift ideas for the moments worth celebrating. We help you discover designs that feel personal, memorable, and easy to make your own.</p>
+    <a href="/products/">Explore the collection →</a>
+  </section>
+</BaseLayout>
+<style>
+.about{max-width:850px;margin:0 auto;padding:110px 24px 130px}
+.eyebrow{font-size:.7rem;letter-spacing:.17em;font-weight:750;color:#9a6847}
+h1{font-size:clamp(3.4rem,8vw,6rem);line-height:1;letter-spacing:-.07em}
+h1 em{font-family:Georgia,serif;font-weight:400;color:#a56c43}
+.about p:not(.eyebrow){max-width:650px;line-height:1.9;color:#60655b;font-size:1.1rem}
+.about a{display:inline-block;margin-top:20px;color:#8e5c3d;border-bottom:1px solid;padding-bottom:6px}
+</style>
