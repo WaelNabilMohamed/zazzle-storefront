@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "uniquegiftnest-cms",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "ccfd279c-6e90-4380-a4d4-e1714261f100"
     }
   ],
   "r2_buckets": [
