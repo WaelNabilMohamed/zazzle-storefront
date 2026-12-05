@@ -1,6 +1,7 @@
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
+import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { emvb } from "@perkyzz/emvb";
 import emdash from "emdash/astro";
 import { defineConfig } from "astro/config";
@@ -14,7 +15,14 @@ export default defineConfig({
     emdash({
       database: d1({ binding: "DB", session: "auto" }),
       storage: r2({ binding: "MEDIA" }),
-      plugins: [emvb({ canvasStyles: ["/styles/site.css"], canvasCollections: ["pages"] })],
-    }),
-  ],
+      coEditing: true,
+      plugins: [
+        formsPlugin(),
+        emvb({
+          canvasStyles: ["/styles/site.css"],
+          canvasCollections: ["pages"]
+        })
+      ]
+    })
+  ]
 });
