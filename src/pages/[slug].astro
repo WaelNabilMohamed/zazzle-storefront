@@ -1,0 +1,28 @@
+---
+import { getEmDashEntry, decodeSlug } from "emdash";
+import { EmVBPage, resolveEmVBPage } from "@perkyzz/emvb/astro";
+import { EmVBFormsRuntime } from "@perkyzz/emvb/astro/forms";
+import { EmVBMenuRuntime } from "@perkyzz/emvb/astro/menu";
+import { EmVBTabsRuntime } from "@perkyzz/emvb/astro/tabs";
+
+const slug = decodeSlug(Astro.params.slug);
+const emvb = await resolveEmVBPage(Astro);
+const entry = emvb ? null : await getEmDashEntry("pages", slug);
+if (!emvb && !entry) return Astro.rewrite("/404");
+---
+{emvb && (
+  <EmVBPage page={emvb}>
+    {emvb.needsFormsRuntime && <EmVBFormsRuntime />}
+    {emvb.needsTabsRuntime && <EmVBTabsRuntime />}
+    {emvb.needsMenuRuntime && <EmVBMenuRuntime />}
+  </EmVBPage>
+)}
+{!emvb && entry && (
+  <main class="cms-page">
+    <h1>{entry.entry.data.title}</h1>
+    <p>CMS page content is ready to be connected to the site's presentation layout.</p>
+  </main>
+)}
+<style>
+  .cms-page{max-width:900px;margin:4rem auto;padding:0 1.5rem}
+</style>
