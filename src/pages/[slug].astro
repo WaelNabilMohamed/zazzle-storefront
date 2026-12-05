@@ -1,4 +1,5 @@
 ---
+import BaseLayout from "../layouts/BaseLayout.astro";
 import { getEmDashEntry, decodeSlug } from "emdash";
 import { PortableText } from "emdash/ui";
 import { EmVBPage, resolveEmVBPage } from "@perkyzz/emvb/astro";
@@ -10,20 +11,26 @@ const slug = decodeSlug(Astro.params.slug);
 const emvb = await resolveEmVBPage(Astro);
 const entry = emvb ? null : await getEmDashEntry("pages", slug);
 if (!emvb && !entry) return Astro.rewrite("/404");
+
+const pageTitle = emvb
+  ? "UniqueGiftNest | Personalized Gifts"
+  : `${entry.entry.data.title} | UniqueGiftNest`;
 ---
-{emvb && (
-  <EmVBPage page={emvb}>
-    {emvb.needsFormsRuntime && <EmVBFormsRuntime />}
-    {emvb.needsTabsRuntime && <EmVBTabsRuntime />}
-    {emvb.needsMenuRuntime && <EmVBMenuRuntime />}
-  </EmVBPage>
-)}
-{!emvb && entry && (
-  <main class="cms-page">
-    <h1>{entry.entry.data.title}</h1>
-    <PortableText value={entry.entry.data.content} />
-  </main>
-)}
+<BaseLayout title={pageTitle} description="Discover personalized gifts for weddings, birthdays, new babies, and life’s special moments.">
+  {emvb ? (
+    <EmVBPage page={emvb}>
+      {emvb.needsFormsRuntime && <EmVBFormsRuntime />}
+      {emvb.needsTabsRuntime && <EmVBTabsRuntime />}
+      {emvb.needsMenuRuntime && <EmVBMenuRuntime />}
+    </EmVBPage>
+  ) : (
+    <main class="cms-page">
+      <h1>{entry.entry.data.title}</h1>
+      <PortableText value={entry.entry.data.content} />
+    </main>
+  )}
+</BaseLayout>
+
 <style>
   .cms-page{max-width:900px;margin:4rem auto;padding:0 1.5rem}
 </style>
