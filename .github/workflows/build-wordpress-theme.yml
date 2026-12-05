@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - migration/wordpress-theme
+      - migration/wordpress-workflow-ready
     paths:
       - "wordpress-theme/uniquefgiftnest/**"
       - ".github/workflows/build-wordpress-theme.yml"
