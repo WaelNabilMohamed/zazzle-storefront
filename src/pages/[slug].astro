@@ -1,5 +1,6 @@
 ---
 import { getEmDashEntry, decodeSlug } from "emdash";
+import { PortableText } from "emdash/ui";
 import { EmVBPage, resolveEmVBPage } from "@perkyzz/emvb/astro";
 import { EmVBFormsRuntime } from "@perkyzz/emvb/astro/forms";
 import { EmVBMenuRuntime } from "@perkyzz/emvb/astro/menu";
@@ -20,7 +21,7 @@ if (!emvb && !entry) return Astro.rewrite("/404");
 {!emvb && entry && (
   <main class="cms-page">
     <h1>{entry.entry.data.title}</h1>
-    <p>CMS page content is ready to be connected to the site's presentation layout.</p>
+    <PortableText value={entry.entry.data.content} />
   </main>
 )}
 <style>
