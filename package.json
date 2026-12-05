@@ -20,7 +20,8 @@
     "astro": "7.4.13",
     "emdash": "1.6.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@emdash-cms/plugin-forms": "0.2.15"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",
