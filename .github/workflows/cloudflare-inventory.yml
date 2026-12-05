@@ -81,3 +81,5 @@ jobs:
           done <<< "$account_rows"
           echo ""
           cat "$GITHUB_STEP_SUMMARY"
+
+# Re-run inventory after Cloudflare token permission update.
