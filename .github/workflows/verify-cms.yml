@@ -1,4 +1,4 @@
-name: Verify UniqueGiftNest CMS
+name: Verify UniqueGiftNest CMS (EmDash 1.6)
 
 on:
   push:
