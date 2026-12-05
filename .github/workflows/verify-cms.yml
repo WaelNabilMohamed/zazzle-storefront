@@ -71,7 +71,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Apply EmDash migrations
-        if: steps.auth.outputs.ready == 'true' && vars.EMDASH_TARGET_FINGERPRINT != ''
+        if: steps.auth.outputs.ready == 'true'
         run: npx emdash migrate --account-id "$CLOUDFLARE_ACCOUNT_ID" --d1 "ccfd279c-6e90-4380-a4d4-e1714261f100" --expected-target-fingerprint "$EMDASH_TARGET_FINGERPRINT"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
