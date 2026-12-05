@@ -63,7 +63,10 @@ jobs:
         run: npm run build
       - name: Inspect exact EmDash D1 migration target (read-only)
         if: steps.auth.outputs.ready == 'true'
-        run: npx emdash migrate --status --json --account-id "$CLOUDFLARE_ACCOUNT_ID" --d1 "ccfd279c-6e90-4380-a4d4-e1714261f100"
+        run: |
+          npx emdash migrate --status --json --account-id "$CLOUDFLARE_ACCOUNT_ID" --d1 "ccfd279c-6e90-4380-a4d4-e1714261f100" | tee emdash-status.json
+          echo "### EmDash D1 migration status" >> "$GITHUB_STEP_SUMMARY"
+          cat emdash-status.json >> "$GITHUB_STEP_SUMMARY"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
