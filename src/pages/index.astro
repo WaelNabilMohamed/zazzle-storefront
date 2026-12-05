@@ -1,10 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { EmVBPage, resolveEmVBPage } from '@perkyzz/emvb/astro';
+import { EmVBFormsRuntime } from '@perkyzz/emvb/astro/forms';
+import { EmVBMenuRuntime } from '@perkyzz/emvb/astro/menu';
+import { EmVBTabsRuntime } from '@perkyzz/emvb/astro/tabs';
+const homePage = await resolveEmVBPage(Astro, { slug: 'home' });
 ---
 <BaseLayout
-  title="Personalized Gifts & Unique Designs | Zazzle Finds"
-  description="Explore personalized gifts and thoughtful designs for weddings, birthdays, new arrivals, and everyday celebrations."
+  title="Unique Gift Nest | Personalized Gifts for Every Occasion"
+  description="Discover personalized gifts for weddings, birthdays, new babies, and life’s special moments."
 >
+  {homePage ? (
+    <EmVBPage page={homePage}>
+      {homePage.needsFormsRuntime && <EmVBFormsRuntime />}
+      {homePage.needsTabsRuntime && <EmVBTabsRuntime />}
+      {homePage.needsMenuRuntime && <EmVBMenuRuntime />}
+    </EmVBPage>
+  ) : (
+  <>
   <section class="hero">
     <div class="hero-copy">
       <p class="eyebrow">GIFTS MADE MORE PERSONAL</p>
@@ -35,6 +48,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h2>Find a design worth remembering.</h2>
     <a href="/products/" class="text-link">Browse all products →</a>
   </section>
+  </>
+  )}
 </BaseLayout>
 <style>
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;padding:clamp(64px,9vw,130px) clamp(20px,9vw,130px);background:#f1eee5}
