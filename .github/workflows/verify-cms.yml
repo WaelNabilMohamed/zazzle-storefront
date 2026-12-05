@@ -85,7 +85,7 @@ jobs:
           retention-days: 30
       - name: Apply EmDash migrations
         if: steps.auth.outputs.ready == 'true'
-        run: npx emdash migrate --take-over-lock 1796476648773 --account-id "$CLOUDFLARE_ACCOUNT_ID" --d1 "ccfd279c-6e90-4380-a4d4-e1714261f100" --expected-target-fingerprint "b1f523e7b010f59373a3056fd6dfd3f574d3e603e5a6d420513beb84f56ce466"
+        run: npx emdash migrate --account-id "$CLOUDFLARE_ACCOUNT_ID" --d1 "ccfd279c-6e90-4380-a4d4-e1714261f100" --expected-target-fingerprint "b1f523e7b010f59373a3056fd6dfd3f574d3e603e5a6d420513beb84f56ce466"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
