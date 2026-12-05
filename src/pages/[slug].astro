@@ -8,7 +8,9 @@ import { EmVBMenuRuntime } from "@perkyzz/emvb/astro/menu";
 import { EmVBTabsRuntime } from "@perkyzz/emvb/astro/tabs";
 
 const slug = decodeSlug(Astro.params.slug);
-const emvb = await resolveEmVBPage(Astro);
+const emvb =
+  (await resolveEmVBPage(Astro)) ??
+  (await resolveEmVBPage(Astro, { collection: "pages", field: "canvas" }));
 const entry = emvb ? null : await getEmDashEntry("pages", slug);
 if (!emvb && !entry) return Astro.rewrite("/404");
 
