@@ -4,7 +4,9 @@ import { EmVBPage, resolveEmVBPage } from '@perkyzz/emvb/astro';
 import { EmVBFormsRuntime } from '@perkyzz/emvb/astro/forms';
 import { EmVBMenuRuntime } from '@perkyzz/emvb/astro/menu';
 import { EmVBTabsRuntime } from '@perkyzz/emvb/astro/tabs';
-const homePage = await resolveEmVBPage(Astro, { slug: 'home' });
+const homePage =
+  (await resolveEmVBPage(Astro, { slug: "home" })) ??
+  (await resolveEmVBPage(Astro, { collection: "pages", field: "canvas", slug: "home" }));
 ---
 <BaseLayout
   title="Unique Gift Nest | Personalized Gifts for Every Occasion"
