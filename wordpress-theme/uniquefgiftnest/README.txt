@@ -32,3 +32,5 @@ Notes:
 - Product images, titles, descriptions, categories, Zazzle URLs and verified prices are supplied by the workflow, not entered by hand.
 - Cloudflare R2 is used for product image files; WordPress stores the R2 image URL in product metadata.
 - A WordPress Application Password and workflow HTTP Request configuration still need to be configured before live publishing.
+
+Package version: 1.2.1. The stylesheet includes the required WordPress theme header.
