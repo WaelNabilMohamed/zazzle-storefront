@@ -1,4 +1,5 @@
 name: Verify and Preview UniqueGiftNest CMS
+# Preview deployment is isolated from the production Worker named `store`.
 
 on:
   push:
