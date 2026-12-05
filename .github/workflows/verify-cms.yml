@@ -101,3 +101,17 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke-test public site and EmDash admin
+        if: steps.auth.outputs.ready == 'true'
+        run: |
+          curl --fail --silent --show-error --location "https://uniquegiftnest-cms-preview.uniquegiftnest.workers.dev/" -o /tmp/site.html
+          curl --fail --silent --show-error --location "https://uniquegiftnest-cms-preview.uniquegiftnest.workers.dev/_emdash/admin/" -o /tmp/admin.html
+          if grep -qi "Database migrations are required" /tmp/admin.html; then
+            echo "EmDash admin still reports pending database migrations."
+            exit 1
+          fi
+          echo "Public site returned HTTP 200."
+          echo "EmDash admin returned HTTP 200 without the migration-required screen."
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
