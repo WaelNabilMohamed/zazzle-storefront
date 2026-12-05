@@ -1,0 +1,73 @@
+name: Cloudflare Account Inventory
+
+on:
+  push:
+    branches:
+      - feature/emdash-cms-emvb
+    paths:
+      - ".github/workflows/cloudflare-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify token and inventory Cloudflare accounts
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api() {
+            curl --fail --silent --show-error \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              -H "Content-Type: application/json" \
+              "https://api.cloudflare.com/client/v4$1"
+          }
+
+          verify="$(api "/user/tokens/verify")"
+          echo "$verify" | jq -e '.success == true and .result.status == "active"' >/dev/null
+          echo "## Cloudflare token verification" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Token status: active" >> "$GITHUB_STEP_SUMMARY"
+
+          accounts="$(api "/accounts?per_page=50")"
+          echo "$accounts" | jq -e '.success == true' >/dev/null
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Accessible accounts" >> "$GITHUB_STEP_SUMMARY"
+          echo "$accounts" | jq -r '.result[] | "- " + .name + " (" + .id + ")"' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Resource inventory" >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r account_id account_name; do
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "### $account_name" >> "$GITHUB_STEP_SUMMARY"
+
+            workers="$(api "/accounts/$account_id/workers/scripts")"
+            echo "$workers" | jq -e '.success == true' >/dev/null
+            echo "- Workers: $(echo "$workers" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
+            echo "$workers" | jq -r '.result[]? | "  - Worker: " + .id' >> "$GITHUB_STEP_SUMMARY"
+
+            d1="$(api "/accounts/$account_id/d1/database")"
+            echo "$d1" | jq -e '.success == true' >/dev/null
+            echo "- D1 databases: $(echo "$d1" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
+            echo "$d1" | jq -r '.result[]? | "  - D1: " + .name + " (" + .uuid + ")"' >> "$GITHUB_STEP_SUMMARY"
+
+            r2="$(api "/accounts/$account_id/r2/buckets")"
+            echo "$r2" | jq -e '.success == true' >/dev/null
+            echo "- R2 buckets: $(echo "$r2" | jq -r '.result.buckets | length')" >> "$GITHUB_STEP_SUMMARY"
+            echo "$r2" | jq -r '.result.buckets[]? | "  - R2: " + .name' >> "$GITHUB_STEP_SUMMARY"
+
+            pages="$(api "/accounts/$account_id/pages/projects")"
+            echo "$pages" | jq -e '.success == true' >/dev/null
+            echo "- Pages projects: $(echo "$pages" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
+            echo "$pages" | jq -r '.result[]? | "  - Pages: " + .name' >> "$GITHUB_STEP_SUMMARY"
+
+            zones="$(api "/zones?account.id=$account_id&per_page=50")"
+            echo "$zones" | jq -e '.success == true' >/dev/null
+            echo "- Zones: $(echo "$zones" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
+            echo "$zones" | jq -r '.result[]? | "  - Zone: " + .name' >> "$GITHUB_STEP_SUMMARY"
+          done < <(echo "$accounts" | jq -r '.result[] | [.id, .name] | @tsv')
