@@ -29,10 +29,8 @@ jobs:
               "https://api.cloudflare.com/client/v4$1"
           }
 
-          verify="$(api "/user/tokens/verify")"
-          echo "$verify" | jq -e '.success == true and .result.status == "active"' >/dev/null
-          echo "## Cloudflare token verification" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Token status: active" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Cloudflare API access" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Token authentication will be validated against account-scoped resource APIs." >> "$GITHUB_STEP_SUMMARY"
 
           accounts="$(api "/accounts?per_page=50")"
           echo "$accounts" | jq -e '.success == true' >/dev/null
