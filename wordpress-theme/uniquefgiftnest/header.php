@@ -8,9 +8,9 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <header class="ugn-header">
-    <a class="ugn-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php esc_attr_e('UniqueGiftNest home', 'uniquefgiftnest'); ?>">
-        <?php if (has_custom_logo()) { the_custom_logo(); } else { ?>Unique<span>GiftNest</span><?php } ?>
-    </a>
+    <?php if (has_custom_logo()) : ?><div class="ugn-brand"><?php the_custom_logo(); ?></div><?php else : ?>
+        <a class="ugn-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php esc_attr_e('UniqueGiftNest home', 'uniquefgiftnest'); ?>">Unique<span>GiftNest</span></a>
+    <?php endif; ?>
     <button class="ugn-menu-toggle" aria-expanded="false" aria-controls="ugn-primary-menu" aria-label="<?php esc_attr_e('Toggle menu', 'uniquefgiftnest'); ?>">☰</button>
     <nav id="ugn-primary-menu" class="ugn-nav" aria-label="<?php esc_attr_e('Main navigation', 'uniquefgiftnest'); ?>">
         <?php wp_nav_menu(array('theme_location' => 'primary', 'container' => false, 'fallback_cb' => 'uniquefgiftnest_menu_fallback')); ?>
