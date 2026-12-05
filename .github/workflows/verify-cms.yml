@@ -31,17 +31,34 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - name: Check Cloudflare deployment credentials
+        id: auth
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Preview deployment skipped: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets."
+          fi
       - name: Check out source
+        if: steps.auth.outputs.ready == 'true'
         uses: actions/checkout@v4
       - name: Set up Node.js
+        if: steps.auth.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22.23.4"
       - name: Install dependencies
+        if: steps.auth.outputs.ready == 'true'
         run: npm install
       - name: Build preview Worker
+        if: steps.auth.outputs.ready == 'true'
         run: npm run build
       - name: Deploy isolated preview Worker
+        if: steps.auth.outputs.ready == 'true'
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
