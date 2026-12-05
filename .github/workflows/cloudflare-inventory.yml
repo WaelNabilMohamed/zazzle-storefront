@@ -50,3 +50,5 @@ jobs:
           fetch_resource "R2 buckets" "/accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets" '.result.buckets[]? | "  - " + .name'
           fetch_resource "Pages projects" "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" '.result[]? | "  - " + .name'
           fetch_resource "Zones" "/zones?account.id=$CLOUDFLARE_ACCOUNT_ID&per_page=50" '.result[]? | "  - " + .name'
+          echo ""
+          cat "$GITHUB_STEP_SUMMARY"
