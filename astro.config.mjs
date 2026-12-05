@@ -12,7 +12,7 @@ export default defineConfig({
   integrations: [
     react(),
     emdash({
-      database: d1({ binding: "DB", session: "auto", coalesce: true }),
+      database: d1({ binding: "DB", session: "auto" }),
       storage: r2({ binding: "MEDIA" }),
       plugins: [emvb({ canvasStyles: ["/styles/site.css"], canvasCollections: ["pages"] })],
     }),
