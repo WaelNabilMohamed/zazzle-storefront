@@ -20,5 +20,16 @@
       "binding": "MEDIA",
       "bucket_name": "uniquegiftnest-media"
     }
-  ]
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }
+    ]
+  },
+  "exports": {
+    "EmDashRoom": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "triggers": {
+    "crons": ["* * * * *"]
+  }
 }
