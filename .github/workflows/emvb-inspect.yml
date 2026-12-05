@@ -1,0 +1,33 @@
+name: Inspect EmVB automation access
+on:
+  push:
+    branches:
+      - feature/emdash-cms-emvb
+    paths:
+      - scripts/emvb-inspect.mjs
+      - .github/workflows/emvb-inspect.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify EmVB token is configured
+        env:
+          EMVB_TOKEN: ${{ secrets.EMVB_TOKEN }}
+        run: |
+          if [ -z "$EMVB_TOKEN" ]; then
+            echo "::error::Repository secret EMVB_TOKEN is not configured."
+            exit 1
+          fi
+          echo "EmVB token secret is configured (value hidden)."
+      - name: Inspect EmVB tools and current pages
+        run: node scripts/emvb-inspect.mjs
+        env:
+          EMVB_TOKEN: ${{ secrets.EMVB_TOKEN }}
+          EMVB_SITE_URL: https://uniquegiftnest-cms-preview.uniquegiftnest.workers.dev

@@ -1,0 +1,85 @@
+name: Cloudflare Account Inventory
+
+on:
+  push:
+    branches:
+      - feature/emdash-cms-emvb
+    paths:
+      - ".github/workflows/cloudflare-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inventory accessible Cloudflare accounts and resources
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api() {
+            curl --silent --show-error \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -w '\nHTTP_STATUS:%{http_code}' \
+              "https://api.cloudflare.com/client/v4$1"
+          }
+          fetch_resource() {
+            local label="$1" path="$2" filter="$3" response body code
+            response="$(api "$path")"
+            code="${response##*HTTP_STATUS:}"
+            body="${response%$'\n'HTTP_STATUS:*}"
+            if [[ "$code" == "200" ]] && echo "$body" | jq -e '.success == true' >/dev/null; then
+              echo "- $label: accessible" >> "$GITHUB_STEP_SUMMARY"
+              echo "$body" | jq -r "$filter" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- $label: HTTP $code (permission or scope missing)" >> "$GITHUB_STEP_SUMMARY"
+              echo "$body" | jq -r '.errors[]?.message // empty' | sed 's/^/  - /' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
+          echo "## Cloudflare account inventory" >> "$GITHUB_STEP_SUMMARY"
+          accounts_response="$(api "/accounts?per_page=50")"
+          accounts_code="${accounts_response##*HTTP_STATUS:}"
+          accounts_body="${accounts_response%$'\n'HTTP_STATUS:*}"
+          if [[ "$accounts_code" == "200" ]] && echo "$accounts_body" | jq -e '.success == true' >/dev/null; then
+            echo "- Account discovery: accessible" >> "$GITHUB_STEP_SUMMARY"
+            account_rows="$(echo "$accounts_body" | jq -r '.result[] | [.id, .name] | @tsv')"
+          else
+            echo "- Account discovery: HTTP $accounts_code; falling back to configured account ID" >> "$GITHUB_STEP_SUMMARY"
+            echo "$accounts_body" | jq -r '.errors[]?.message // empty' | sed 's/^/  - /' >> "$GITHUB_STEP_SUMMARY"
+            account_rows="$(printf '%s\t%s' "$CLOUDFLARE_ACCOUNT_ID" 'Configured account')"
+          fi
+
+          while IFS=$'\t' read -r account_id account_name; do
+            [[ -z "$account_id" ]] && continue
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "### $account_name ($account_id)" >> "$GITHUB_STEP_SUMMARY"
+            fetch_resource "Workers" "/accounts/$account_id/workers/scripts" '.result[]? | "  - " + .id'
+            fetch_resource "D1 databases" "/accounts/$account_id/d1/database" '.result[]? | "  - " + .name + " (" + .uuid + ")"'
+            fetch_resource "R2 buckets" "/accounts/$account_id/r2/buckets" '.result.buckets[]? | "  - " + .name'
+            fetch_resource "KV namespaces" "/accounts/$account_id/storage/kv/namespaces" '.result[]? | "  - " + .title + " (" + .id + ")"'
+            fetch_resource "Pages projects" "/accounts/$account_id/pages/projects" '.result[]? | "  - " + .name'
+            zones_response="$(api "/zones?account.id=$account_id&per_page=50")"
+            zones_code="${zones_response##*HTTP_STATUS:}"
+            zones_body="${zones_response%$'\n'HTTP_STATUS:*}"
+            if [[ "$zones_code" == "200" ]] && echo "$zones_body" | jq -e '.success == true' >/dev/null; then
+              echo "- Zones: accessible" >> "$GITHUB_STEP_SUMMARY"
+              echo "$zones_body" | jq -r '.result[]? | "  - " + .name' >> "$GITHUB_STEP_SUMMARY"
+              while IFS=$'\t' read -r zone_id zone_name; do
+                [[ -z "$zone_id" ]] && continue
+                fetch_resource "DNS records for $zone_name" "/zones/$zone_id/dns_records?per_page=100" '"  - Records: " + (.result_info.total_count|tostring)'
+              done < <(echo "$zones_body" | jq -r '.result[] | [.id, .name] | @tsv')
+            else
+              echo "- Zones: HTTP $zones_code (permission or scope missing)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done <<< "$account_rows"
+          echo ""
+          cat "$GITHUB_STEP_SUMMARY"
+
+# Re-run inventory after Cloudflare token permission update.
