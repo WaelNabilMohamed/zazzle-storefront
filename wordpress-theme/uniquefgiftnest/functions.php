@@ -67,3 +67,11 @@ function uniquegiftnest_flush_rewrites() {
     flush_rewrite_rules();
 }
 add_action('after_switch_theme', 'uniquefgiftnest_flush_rewrites');
+
+function uniquefgiftnest_menu_fallback() {
+    echo '<ul>';
+    echo '<li><a href="' . esc_url(home_url('/#collections')) . '">' . esc_html__('Collections', 'uniquefgiftnest') . '</a></li>';
+    echo '<li><a href="' . esc_url(get_post_type_archive_link('ugn_product')) . '">' . esc_html__('Products', 'uniquefgiftnest') . '</a></li>';
+    echo '<li><a href="' . esc_url(home_url('/about/')) . '">' . esc_html__('About', 'uniquefgiftnest') . '</a></li>';
+    echo '</ul>';
+}
