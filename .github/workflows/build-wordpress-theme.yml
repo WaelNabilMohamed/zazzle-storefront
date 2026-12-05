@@ -1,0 +1,41 @@
+name: Build UniqueGiftNest WordPress Theme
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - migration/wordpress-theme
+    paths:
+      - "wordpress-theme/uniquefgiftnest/**"
+      - ".github/workflows/build-wordpress-theme.yml"
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: none
+
+      - name: Validate PHP syntax
+        shell: bash
+        run: |
+          find wordpress-theme/uniquefgiftnest -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Package installable theme ZIP
+        run: |
+          cd wordpress-theme
+          zip -r ../uniquefgiftnest-wordpress-theme.zip uniquefgiftnest
+
+      - name: Upload theme ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: uniquefgiftnest-wordpress-theme
+          path: uniquefgiftnest-wordpress-theme.zip
+          if-no-files-found: error
+          retention-days: 30
