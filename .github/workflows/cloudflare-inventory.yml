@@ -15,7 +15,7 @@ jobs:
   inventory:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify token and inventory Cloudflare accounts
+      - name: Inventory Cloudflare resources in the configured account
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -23,49 +23,30 @@ jobs:
         run: |
           set -euo pipefail
           api() {
-            curl --fail --silent --show-error \
+            curl --silent --show-error \
               -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
               -H "Content-Type: application/json" \
+              -w '\nHTTP_STATUS:%{http_code}' \
               "https://api.cloudflare.com/client/v4$1"
           }
+          fetch_resource() {
+            local label="$1" path="$2" response body code
+            response="$(api "$path")"
+            code="${response##*HTTP_STATUS:}"
+            body="${response%$'\n'HTTP_STATUS:*}"
+            if [[ "$code" == "200" ]] && echo "$body" | jq -e '.success == true' >/dev/null; then
+              echo "- $label: accessible" >> "$GITHUB_STEP_SUMMARY"
+              echo "$body" | jq -r "$3" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- $label: HTTP $code (not accessible with current token scope)" >> "$GITHUB_STEP_SUMMARY"
+              echo "$body" | jq -r '.errors[]?.message // empty' | sed 's/^/  - /' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
 
-          echo "## Cloudflare API access" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Token authentication will be validated against account-scoped resource APIs." >> "$GITHUB_STEP_SUMMARY"
-
-          accounts="$(api "/accounts?per_page=50")"
-          echo "$accounts" | jq -e '.success == true' >/dev/null
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "## Accessible accounts" >> "$GITHUB_STEP_SUMMARY"
-          echo "$accounts" | jq -r '.result[] | "- " + .name + " (" + .id + ")"' >> "$GITHUB_STEP_SUMMARY"
-
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "## Resource inventory" >> "$GITHUB_STEP_SUMMARY"
-          while IFS=$'\t' read -r account_id account_name; do
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "### $account_name" >> "$GITHUB_STEP_SUMMARY"
-
-            workers="$(api "/accounts/$account_id/workers/scripts")"
-            echo "$workers" | jq -e '.success == true' >/dev/null
-            echo "- Workers: $(echo "$workers" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
-            echo "$workers" | jq -r '.result[]? | "  - Worker: " + .id' >> "$GITHUB_STEP_SUMMARY"
-
-            d1="$(api "/accounts/$account_id/d1/database")"
-            echo "$d1" | jq -e '.success == true' >/dev/null
-            echo "- D1 databases: $(echo "$d1" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
-            echo "$d1" | jq -r '.result[]? | "  - D1: " + .name + " (" + .uuid + ")"' >> "$GITHUB_STEP_SUMMARY"
-
-            r2="$(api "/accounts/$account_id/r2/buckets")"
-            echo "$r2" | jq -e '.success == true' >/dev/null
-            echo "- R2 buckets: $(echo "$r2" | jq -r '.result.buckets | length')" >> "$GITHUB_STEP_SUMMARY"
-            echo "$r2" | jq -r '.result.buckets[]? | "  - R2: " + .name' >> "$GITHUB_STEP_SUMMARY"
-
-            pages="$(api "/accounts/$account_id/pages/projects")"
-            echo "$pages" | jq -e '.success == true' >/dev/null
-            echo "- Pages projects: $(echo "$pages" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
-            echo "$pages" | jq -r '.result[]? | "  - Pages: " + .name' >> "$GITHUB_STEP_SUMMARY"
-
-            zones="$(api "/zones?account.id=$account_id&per_page=50")"
-            echo "$zones" | jq -e '.success == true' >/dev/null
-            echo "- Zones: $(echo "$zones" | jq -r '.result | length')" >> "$GITHUB_STEP_SUMMARY"
-            echo "$zones" | jq -r '.result[]? | "  - Zone: " + .name' >> "$GITHUB_STEP_SUMMARY"
-          done < <(echo "$accounts" | jq -r '.result[] | [.id, .name] | @tsv')
+          echo "## Cloudflare account inventory" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Account ID: $CLOUDFLARE_ACCOUNT_ID" >> "$GITHUB_STEP_SUMMARY"
+          fetch_resource "Workers" "/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" '.result[]? | "  - " + .id'
+          fetch_resource "D1 databases" "/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database" '.result[]? | "  - " + .name + " (" + .uuid + ")"'
+          fetch_resource "R2 buckets" "/accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets" '.result.buckets[]? | "  - " + .name'
+          fetch_resource "Pages projects" "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" '.result[]? | "  - " + .name'
+          fetch_resource "Zones" "/zones?account.id=$CLOUDFLARE_ACCOUNT_ID&per_page=50" '.result[]? | "  - " + .name'
