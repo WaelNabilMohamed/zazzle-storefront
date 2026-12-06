@@ -1,0 +1,35 @@
+name: Build UniqueGiftNest GitHub Sync Plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/wordpress-github-sync
+    paths:
+      - "wordpress-plugin/uniquefgiftnest-github-sync/**"
+      - ".github/workflows/build-wordpress-github-sync.yml"
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: none
+      - name: Validate PHP syntax
+        run: php -l wordpress-plugin/uniquefgiftnest-github-sync/uniquefgiftnest-github-sync.php
+      - name: Package plugin ZIP
+        run: |
+          cd wordpress-plugin
+          zip -r ../uniquefgiftnest-github-sync.zip uniquefgiftnest-github-sync
+      - name: Upload plugin ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: uniquefgiftnest-github-sync
+          path: uniquefgiftnest-github-sync.zip
+          if-no-files-found: error
+          retention-days: 30
